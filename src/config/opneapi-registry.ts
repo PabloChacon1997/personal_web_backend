@@ -2,7 +2,7 @@ import { OpenAPIRegistry } from "@asteasolutions/zod-to-openapi";
 
 import { loginResponseSchema, loginSchema, refreshResponseSchema, refreshSchema, registerResponseSchema, registerSchema } from "../schemas/auth.schema";
 import { createUserSchema, idQuerySchema, listUsersQuerySchema, meResponseSchema, responseErrorSchema, responseSchema, updateUserSchema } from '../schemas/user.schema';
-import { createMenuResponseSchema, createMenuSchema } from "../schemas/menu.schema";
+import { createMenuResponseSchema, createMenuSchema, listMenuQuerySchema, menuListResponseSchema, updateMenuSchema } from "../schemas/menu.schema";
 
 
 export const registry = new OpenAPIRegistry();
@@ -93,6 +93,8 @@ registry.registerPath({
   }
 });
 
+//* User
+
 registry.registerPath({
   method: 'get',
   path: '/user/me',
@@ -111,7 +113,7 @@ registry.registerPath({
 
 registry.registerPath({
   method: 'get',
-  path: '/user/users',
+  path: '/user',
   tags: ['User'],
   summary: "Lista de usuarios",
   security: [{ bearerAuth: [] }],
@@ -129,7 +131,7 @@ registry.registerPath({
 
 registry.registerPath({
   method: 'post',
-  path: '/user/user',
+  path: '/user',
   tags: ['User'],
   summary: "Crear un usuario",
   security: [{ bearerAuth: [] }],
@@ -150,7 +152,7 @@ registry.registerPath({
 
 registry.registerPath({
   method: 'put',
-  path: '/user/user/:id',
+  path: '/user/:id',
   tags: ['User'],
   summary: "Editar un usuario",
   security: [{ bearerAuth: [] }],
@@ -172,7 +174,7 @@ registry.registerPath({
 
 registry.registerPath({
   method: 'delete',
-  path: '/user/user/:id',
+  path: '/user/:id',
   tags: ['User'],
   summary: "Eliminar un usuario",
   security: [{ bearerAuth: [] }],
@@ -193,9 +195,11 @@ registry.registerPath({
   }
 });
 
+// * Menu de enlaces
+
 registry.registerPath({
   method: 'post',
-  path: '/menu/menu',
+  path: '/menu',
   tags: ['Menu'],
   summary: "Crear un menu",
   security: [{ bearerAuth: [] }],
@@ -214,5 +218,63 @@ registry.registerPath({
       content: { 'application/json': { schema: responseErrorSchema } }
     },
     401: { description: 'Token Inválido' },
+  }
+});
+
+registry.registerPath({
+  method: 'get',
+  path: '/menu',
+  tags: ['Menu'],
+  summary: "Listar menú de enlaces",
+  request: {
+    query: listMenuQuerySchema
+  },
+  responses: {
+    200: {
+      description: "Listado de enlaces del menú",
+      content: { 'application/json': { schema: menuListResponseSchema } }
+    }
+  }
+});
+
+registry.registerPath({
+  method: 'put',
+  path: '/menu/:id',
+  tags: ['Menu'],
+  summary: "Actualizar enlace del menú",
+  security: [{ bearerAuth: [] }],
+  request: {
+    params: idQuerySchema,
+    body: {
+      content: { 'multipart/form-data': { schema: updateMenuSchema } },
+    },
+  },
+  responses: {
+    200: {
+      description: "Menu actualizado correctamente",
+    },
+    401: { description: 'Token Inválido' },
+    404: { description: 'No existe el menu' },
+  }
+});
+
+registry.registerPath({
+  method: 'delete',
+  path: '/menu/:id',
+  tags: ['Menu'],
+  summary: "Eliinar enlace del menú",
+  security: [{ bearerAuth: [] }],
+  request: {
+    params: idQuerySchema,
+    body: {
+      content: { 'multipart/form-data': { schema: updateMenuSchema } },
+    },
+  },
+  responses: {
+    200: {
+      description: "Menu eliminado correctamente",
+    },
+    401: { description: 'Token Inválido' },
+    404: { description: 'No existe el menu' },
   }
 });

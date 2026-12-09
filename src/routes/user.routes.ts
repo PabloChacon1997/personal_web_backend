@@ -13,10 +13,10 @@ export class UserRoutes {
     const userController = new UserController(userService);
 
     router.get('/me',[AuthMiddleware.authenticate], userController.getMe);
-    router.get('/users',[AuthMiddleware.authenticate], userController.getUsers);
-    router.post('/user',[AuthMiddleware.authenticate, upload], userController.createUser);
-    router.put('/user/:id',[AuthMiddleware.authenticate, upload('avatar')], userController.updateUser);
-    router.delete('/user/:id',[AuthMiddleware.authenticate, upload], userController.deleteUser);
+    router.get('/',[AuthMiddleware.authenticate], userController.getUsers);
+    router.post('/',[AuthMiddleware.authenticate, upload('avatar')], userController.createUser);
+    router.put('/:id',[AuthMiddleware.authenticate, upload('avatar')], userController.updateUser);
+    router.delete('/:id',[AuthMiddleware.authenticate, upload('avatar')], userController.deleteUser);
 
     return router;
   }

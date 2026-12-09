@@ -12,10 +12,10 @@ export class MenuRoutes {
     const menuService = new MenuService()
     const menuController = new MenuController(menuService);
 
-    router.post('/menu', [AuthMiddleware.authenticate], menuController.createMenu);
-    router.get('/menus', menuController.findAll);
-    router.put('/menu/:id', [AuthMiddleware.authenticate], menuController.updateManue);
-    router.delete('/menu/:id', [AuthMiddleware.authenticate], menuController.deleteMenu);
+    router.post('/', [AuthMiddleware.authenticate], menuController.createMenu);
+    router.get('/', menuController.findAll);
+    router.put('/:id', [AuthMiddleware.authenticate], menuController.updateManue);
+    router.delete('/:id', [AuthMiddleware.authenticate], menuController.deleteMenu);
 
     return router;
   }
