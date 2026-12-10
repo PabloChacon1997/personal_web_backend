@@ -3,6 +3,8 @@ import { OpenAPIRegistry } from "@asteasolutions/zod-to-openapi";
 import { loginResponseSchema, loginSchema, refreshResponseSchema, refreshSchema, registerResponseSchema, registerSchema } from "../schemas/auth.schema";
 import { createUserSchema, idQuerySchema, listUsersQuerySchema, meResponseSchema, responseErrorSchema, responseSchema, updateUserSchema } from '../schemas/user.schema';
 import { createMenuResponseSchema, createMenuSchema, listMenuQuerySchema, menuListResponseSchema, updateMenuSchema } from "../schemas/menu.schema";
+import { createProjectSchema, listProjectsResponseSchema, projectResponseSchema, projectSchema, slugProjectResponseSchema, slugSchema } from "../schemas/proyect.schema";
+import { paginationQuerySchema } from "../schemas/common.schema";
 
 
 export const registry = new OpenAPIRegistry();
@@ -278,3 +280,62 @@ registry.registerPath({
     404: { description: 'No existe el menu' },
   }
 });
+
+// * Projects
+registry.registerPath({
+  method: 'post',
+  path: '/project',
+  tags: ['Project'],
+  summary: "Crear un proyecto",
+  security: [{ bearerAuth: [] }],
+  request: {
+    body: {
+      content: { 'multipart/form-data': { schema: createProjectSchema } },
+    },
+  },
+  responses: {
+     201: {
+      description: "Proyecto creado correctamete",
+      content: { 'application/json': { schema: projectResponseSchema } }
+    },
+    401: { description: 'Token Inválido' },
+  }
+});
+
+registry.registerPath({
+  method: 'get',
+  path: '/project',
+  tags: ['Project'],
+  summary: "Listar todos los proyectos",
+  security: [{ bearerAuth: [] }],
+  request: {
+    query: paginationQuerySchema
+  },
+  responses: {
+    200: {
+      description: "Listado de proyectos",
+      content: { 'application/json': { schema: listProjectsResponseSchema } }
+    },
+  }
+});
+
+
+registry.registerPath({
+  method: 'get',
+  path: '/project/{slug}',
+  tags: ['Project'],
+  summary: "Buscar proyecto por slug",
+  request: {
+    params: slugSchema
+  },
+  responses: {
+    200: {
+      description: "Listado de proyectos",
+      content: { 'application/json': { schema: slugProjectResponseSchema } }
+    },
+    400: { description: 'Hubo un error' },
+    404: { description: 'El proyecto no existe' },
+  }
+});
+
+
