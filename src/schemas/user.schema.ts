@@ -45,7 +45,7 @@ export const listUsersQuerySchema = z.object({
 export const idQuerySchema = z.object({
   id: z.uuid()
     .openapi({
-      description: 'Id del usuario',
+      description: 'Id del objeto',
       example: ''
     })
 })

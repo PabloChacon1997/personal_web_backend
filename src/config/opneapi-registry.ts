@@ -4,7 +4,9 @@ import { loginResponseSchema, loginSchema, refreshResponseSchema, refreshSchema,
 import { createUserSchema, idQuerySchema, listUsersQuerySchema, meResponseSchema, responseErrorSchema, responseSchema, updateUserSchema } from '../schemas/user.schema';
 import { createMenuResponseSchema, createMenuSchema, listMenuQuerySchema, menuListResponseSchema, updateMenuSchema } from "../schemas/menu.schema";
 import { createProjectSchema, listProjectsResponseSchema, projectResponseSchema, projectSchema, slugProjectResponseSchema, slugSchema } from "../schemas/proyect.schema";
-import { paginationQuerySchema } from "../schemas/common.schema";
+import { paginationQuerySchema, pathParamsSchema } from "../schemas/common.schema";
+import { createPostSchema, listPostsResponseSchema, postSchema, updateMiniatureSchema, updatePostSchema } from "../schemas/post.schema";
+import { listEmailsResponseSchema, subscribeSchema } from "../schemas/newsletter.schema";
 
 
 export const registry = new OpenAPIRegistry();
@@ -307,7 +309,6 @@ registry.registerPath({
   path: '/project',
   tags: ['Project'],
   summary: "Listar todos los proyectos",
-  security: [{ bearerAuth: [] }],
   request: {
     query: paginationQuerySchema
   },
@@ -338,4 +339,240 @@ registry.registerPath({
   }
 });
 
+
+registry.registerPath({
+  method: 'patch',
+  path: '/project/:id',
+  tags: ['Project'],
+  summary: "Editar un proyecto",
+  security: [{ bearerAuth: [] }],
+  request: {
+    params: idQuerySchema,
+    body: {
+      content: { 'multipart/form-data': { schema: createProjectSchema } },
+    },
+  },
+  responses: {
+     200: {
+      description: "Proyecto actualizado",
+      content: { 'text/plain': { schema: responseSchema } }
+    },
+    401: { description: 'Token Inválido' },
+    404: { description: 'El proyecto no existe' },
+  }
+});
+
+registry.registerPath({
+  method: 'delete',
+  path: '/project/:id',
+  tags: ['Project'],
+  summary: "Eliminar un proyecto",
+  security: [{ bearerAuth: [] }],
+  request: {
+    params: idQuerySchema
+  },
+  responses: {
+     200: {
+      description: "Poryecto eliminado",
+      content: { 'text/plain': { schema: responseSchema } }
+    },
+    401: { description: 'Token Inválido' },
+    404: { description: 'El proyecto no existe' },
+  }
+});
+
+
+// * Posts
+
+registry.registerPath({
+  method: 'post',
+  path: '/post',
+  tags: ['Posts'],
+  summary: "Crear un posts",
+  security: [{ bearerAuth: [] }],
+  request: {
+    body: {
+      content: { 'application/json': { schema: createPostSchema } },
+    }
+  },
+  responses: {
+    201: {
+      description: "Post creado",
+      content: { 'text/plain': { schema: responseSchema } }
+    },
+    401: { description: 'Token Inválido' },
+    409: { description: 'Ya existe un post con este path' },
+  }
+});
+
+registry.registerPath({
+  method: 'get',
+  path: '/post',
+  tags: ['Posts'],
+  summary: "Listar todos los posts",
+  request: {
+    query: paginationQuerySchema
+  },
+  responses: {
+    200: {
+      description: "Listado de posts",
+      content: { 'application/json': { schema: listPostsResponseSchema } }
+    },
+  }
+});
+
+registry.registerPath({
+  method: 'get',
+  path: '/post/{path}',
+  tags: ['Posts'],
+  summary: "Obtener un post por el path",
+  request: {
+    params: pathParamsSchema
+  },
+  responses: {
+    200: {
+      description: "Post por path",
+      content: { 'application/json': { schema: postSchema } }
+    },
+    401: { description: 'Token Inválido' },
+    404: { description: 'Post no encontrado' },
+  }
+});
+
+
+registry.registerPath({
+  method: 'get',
+  path: '/post/:id',
+  tags: ['Posts'],
+  summary: "Obtener un post por el id",
+  security: [{ bearerAuth: [] }],
+  request: {
+    params: idQuerySchema
+  },
+  responses: {
+    200: {
+      description: "Post por path",
+      content: { 'application/json': { schema: postSchema } }
+    },
+    401: { description: 'Token Inválido' },
+    404: { description: 'Post no encontrado' },
+  }
+});
+
+registry.registerPath({
+  method: 'put',
+  path: '/post/:id',
+  tags: ['Posts'],
+  summary: "Actualizar un post",
+  security: [{ bearerAuth: [] }],
+  request: {
+    params: idQuerySchema,
+    body: {
+      content: { 'application/json': { schema: updatePostSchema } },
+    }
+
+  },
+  responses: {
+    200: {
+      description: "Post actualizado",
+      content: { 'text/plain': { schema: responseSchema } }
+    },
+    401: { description: 'Token Inválido' },
+    404: { description: 'Post no encontrado' },
+    409: { description: 'Ya existe un post con este path' },
+  }
+});
+
+registry.registerPath({
+  method: 'delete',
+  path: '/post/:id',
+  tags: ['Posts'],
+  summary: "Eliminar un post",
+  security: [{ bearerAuth: [] }],
+  request: {
+    params: idQuerySchema,
+  },
+  responses: {
+    200: {
+      description: "Post eliminado correctamente",
+      content: { 'text/plain': { schema: responseSchema } }
+    },
+    401: { description: 'Token Inválido' },
+    404: { description: 'Post no encontrado' },
+  }
+});
+
+registry.registerPath({
+  method: 'patch',
+  path: '/post/:id/miniature',
+  tags: ['Posts'],
+  summary: "Subir minuatura del post",
+  security: [{ bearerAuth: [] }],
+  request: {
+    params: idQuerySchema,
+    body: {
+      content: { 'multipart/form-data': { schema: updateMiniatureSchema } },
+    }
+  },
+  responses: {
+    200: {
+      description: "Miniatura actualizada",
+      content: { 'application/json': { schema: postSchema } }
+    },
+    401: { description: 'Token Inválido' },
+    404: { description: 'Post no encontrado' },
+  }
+});
+
+// * Newsletter
+registry.registerPath({
+  method: 'post',
+  path: '/newsletter',
+  tags: ['Newsletter'],
+  summary: "Suscribirse a la newletter",
+  request: {
+    body: {
+      content: { 'application/json': { schema: subscribeSchema } },
+    }
+  },
+  responses: {
+    201: {
+      description: "Registra o reactiva un subscripción",
+      content: { 'text/plain': { schema: responseSchema } }
+    },
+    401: { description: 'Token Inválido' },
+    409: { description: 'Este correo ya esta suscrito' },
+  }
+});
+
+registry.registerPath({
+  method: 'get',
+  path: '/newsletter',
+  tags: ['Newsletter'],
+  summary: "Lista los correos subscritos a la newsletter (solo administradores)",
+  request: {},
+  responses: {
+    200: {
+      description: "Lista los correos subscritos",
+      content: { 'application/json': { schema: listEmailsResponseSchema } }
+    },
+    401: { description: 'Token Inválido' },
+  }
+});
+
+registry.registerPath({
+  method: 'delete',
+  path: '/newsletter/:id',
+  tags: ['Newsletter'],
+  summary: "Elimina un subscritor (solo administradores)",
+  request: {},
+  responses: {
+    200: {
+      description: "Lista los correos subscritos",
+      content: { 'text/plain': { schema: responseSchema } }
+    },
+    401: { description: 'Token Inválido' },
+    404: { description: 'Suscriptor no encontrado' },
+  }
+});
 

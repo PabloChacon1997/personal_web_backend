@@ -7,7 +7,7 @@ extendZodWithOpenApi(z);
 
 export const postSchema = z.object({
   id: z.uuid(),
-  title: z.string({error: 'El titulo es requerido'}).min(2).max(100).openapi({example: 'Modelos IA'}),
+  title: z.string({error: 'El titulo es requerido'}).min(2).max(100),
   miniature: z.string().min(2).max(100).optional(),
   content: z.string({error: 'El contenido es requerido'}).min(2),
   author: z.string().min(2).max(100).optional(),
@@ -21,6 +21,24 @@ export const createPostSchema = postSchema.pick({
 });
 
 export const updatePostSchema = createPostSchema;
+
+export const listPostsResponseSchema = z.object({
+  data: z.array(postSchema),
+  meta: z.object({
+    total: z.number(),
+    page: z.number().default(1),
+    limit: z.number().default(10),
+    totalPages: z.number(),
+  })
+})
+
+export const updateMiniatureSchema = z.object({
+  miniature: z.any().optional().openapi({
+      type: 'string',
+      format: 'binary',
+      description: 'Miniatura'
+    }),
+})
 
 
 
